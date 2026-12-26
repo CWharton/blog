@@ -3,7 +3,6 @@ languageCode: "en-us"
 title: "CWharton"
 copyright: "© CWharton"
 theme: "papermod"
-
 enableInlineShortcodes: true
 enableRobotsTXT: true
 buildDrafts: false
@@ -12,15 +11,12 @@ buildExpired: false
 enableEmoji: true
 pygmentsUseClasses: true
 mainsections: ["posts", "papermod"]
-
 minify:
   disableXML: true
   # minifyOutput: true
-
 pagination:
   disableAliases: false
   pagerSize: 5
-
 languages:
   en:
     languageName: "English"
@@ -34,7 +30,6 @@ languages:
         - name: CWharton
           url: https://www.cwharton.com
           weight: 10
-
     # custom params for each language should be under [langcode].parms - hugo v0.120.0
     params:
       languageAltTitle: French
@@ -45,25 +40,22 @@ languages:
         imageTitle: ProfileMode image
         # imageWidth: 120
         # imageHeight: 120
-        subtitle: "☄️ Fast | ☁️ Fluent | 🌙 Smooth | 📱 Responsive"
+        subtitle: "☄️ Fast | ☁️ Fluent | \U0001F319 Smooth | \U0001F4F1 Responsive"
         buttons:
           - name: Blog
             url: posts
           - name: Profile Mode
             url: https://github.com/adityatelange/hugo-PaperMod/wiki/Features#profile-mode
-
 outputs:
   home:
     - HTML
     - RSS
     - JSON
-
 params:
   env: production # to enable google analytics, opengraph, twitter-cards and schema.
   description: ""
-  author: 
+  author:
   # author: ["Me", "You"] # multiple authors
-
   defaultTheme: auto
   # disableThemeToggle: true
   ShowShareButtons: true
@@ -79,7 +71,6 @@ params:
   ShowToc: true
   # comments: false
   images: ["images/papermod-cover.png"]
-
   profileMode:
     enabled: false
     title: CWharton
@@ -92,12 +83,9 @@ params:
         url: archives
       - name: Tags
         url: tags
-
   homeInfoParams:
     Title: "CWharton's Blog"
-    Content: >
-      👋 Welcome to CWharton Blog where I share tutorials and tricks for me to remember and share.
-
+    Content: "\U0001F44B Welcome to CWharton Blog where I share tutorials and tricks for me to remember and share.\n"
   socialIcons:
     - name: github
       title: View Source on Github
@@ -111,15 +99,14 @@ params:
     - name: youtube
       title: View my youtube
       url: https://www.youtube.com/@CWharton
-    # - name: KoFi
-    #   title: Buy me a Ko-Fi :)
-    #   url: "https://ko-fi.com/adityatelange"
+  # - name: KoFi
+  #   title: Buy me a Ko-Fi :)
+  #   url: "https://ko-fi.com/adityatelange"
 
   editPost:
     URL: "https://github.com/CWharton/blog/tree/main/content"
     Text: "Suggest Changes" # edit text
     appendFilePath: true # to append file path to Edit link
-
   # label:
   # iconSVG: '<svg xmlns="http://www.w3.org/2000/svg" height="25" viewBox="0 -960 960 960" fill="currentColor"><path d="M320-240h320v-80H320v80Zm0-160h320v-80H320v80ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-520v-200H240v640h480v-440H520ZM240-800v200-200 640-640Z"/></svg>'
   # text: "Home"
@@ -129,7 +116,6 @@ params:
   # analytics:
   #     google:
   #         SiteVerificationTag: "XYZabc"
-
   assets:
     disableHLJS: true
   #     favicon: "<link / abs url>"
@@ -137,20 +123,19 @@ params:
   #     favicon32x32: "<link / abs url>"
   #     apple_touch_icon: "<link / abs url>"
   #     safari_pinned_tab: "<link / abs url>"
+# cover:
+#     hidden: true # hide everywhere but not in structured data
+#     hiddenInList: true # hide on list pages and home
+#     hiddenInSingle: true # hide on single page
 
-  # cover:
-  #     hidden: true # hide everywhere but not in structured data
-  #     hiddenInList: true # hide on list pages and home
-  #     hiddenInSingle: true # hide on single page
-
-  # fuseOpts:
-  #     isCaseSensitive: false
-  #     shouldSort: true
-  #     location: 0
-  #     distance: 1000
-  #     threshold: 0.4
-  #     minMatchCharLength: 0
-  #     keys: ["title", "permalink", "summary", "content"]
+# fuseOpts:
+#     isCaseSensitive: false
+#     shouldSort: true
+#     location: 0
+#     distance: 1000
+#     threshold: 0.4
+#     minMatchCharLength: 0
+#     keys: ["title", "permalink", "summary", "content"]
 
 markup:
   goldmark:
@@ -163,7 +148,6 @@ markup:
     # guessSyntax: true
     # lineNos: true
     # style: monokai
-
 # privacy:
 #   vimeo:
 #     disabled: false
@@ -181,9 +165,10 @@ markup:
 #   youtube:
 #     disabled: false
 #     privacyEnhanced: true
-
 services:
   instagram:
     disableInlineCSS: true
   x:
     disableInlineCSS: true
+  rss:
+    limit: 30
