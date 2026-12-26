@@ -1,4 +1,4 @@
-baseURL: "https://blog.cwharton.com/"
+baseURL: https://blog.cwharton.com/
 languageCode: "en-us"
 title: "CWharton"
 copyright: "© CWharton"
