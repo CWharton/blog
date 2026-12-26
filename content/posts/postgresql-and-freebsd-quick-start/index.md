@@ -68,10 +68,8 @@ Be sure to install the Postgres client on the host computer. Now test your conne
 
 ## Utilize ZFS
 
-If you are capable, you should be running your PostgreSQL instance on OpenZFS. If you are unfamiliar with ZFS, please refer to the FreeBSD Handbook in the section [The Z File System (ZFS)](https://www.freebsd.org/doc/en_US.ISO8859-1/books/handbook/zfs.html). In short, ZFS is one of the best, if not the best, file systems out. It has several features to protect and back up your files, such as copy-on-write, snapshots, and block-level checksum validation. You also have the ability to use an SSD as a secondary cache (L2ARC) to improve random reads and improve the performance of your database.
+If you are capable, you should be running your PostgreSQL instance on OpenZFS. If you are unfamiliar with ZFS, please refer to the FreeBSD Handbook in the section [The Z File System (ZFS)](https://www.freebsd.org/doc/en_US.ISO8859-1/books/handbook/zfs.html). In short, ZFS is one of the best, if not the best, file systems out there. It has several features to protect and back up your files, such as copy-on-write, snapshots, and block-level checksum validation. You also have the ability to use an SSD as a secondary cache (L2ARC) to improve random reads and improve the performance of your database.
 
 ## PostgreSQL In Jail
 
-You also have the option to run your instance of Postgres in a jail. A jail is an operating-system-level virtualization that allows you to separate your services from each other to protect your server. However, this is outside the scope of this post.
-
-Thank you
+You also have the option to run your instance of Postgres in a jail. A jail is operating-system-level virtualization that allows you to separate your services from each other to protect your server. However, this is outside the scope of this post.
