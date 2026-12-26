@@ -1,6 +1,6 @@
 baseURL: https://blog.cwharton.com/
 languageCode: "en-us"
-title: "CWharton"
+title: CWharton Blog
 copyright: "© CWharton"
 theme: "papermod"
 enableInlineShortcodes: true
