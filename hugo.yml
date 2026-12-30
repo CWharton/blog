@@ -118,11 +118,11 @@ params:
   #         SiteVerificationTag: "XYZabc"
   assets:
     disableHLJS: true
-  #     favicon: "<link / abs url>"
-  #     favicon16x16: "<link / abs url>"
-  #     favicon32x32: "<link / abs url>"
-  #     apple_touch_icon: "<link / abs url>"
-  #     safari_pinned_tab: "<link / abs url>"
+    #     favicon: "<link / abs url>"
+    #     favicon16x16: "<link / abs url>"
+    #     favicon32x32: "<link / abs url>"
+    #     apple_touch_icon: "<link / abs url>"
+    #     safari_pinned_tab: "<link / abs url>"
 # cover:
 #     hidden: true # hide everywhere but not in structured data
 #     hiddenInList: true # hide on list pages and home
@@ -136,7 +136,6 @@ params:
 #     threshold: 0.4
 #     minMatchCharLength: 0
 #     keys: ["title", "permalink", "summary", "content"]
-
 markup:
   goldmark:
     renderer:
@@ -171,4 +170,4 @@ services:
   x:
     disableInlineCSS: true
   rss:
-    limit: 30
+    limit: 20
