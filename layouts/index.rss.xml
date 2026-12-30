@@ -1,0 +1,67 @@
+{{- /* The site's main feed with its micro posts: inscryb-main-feed. Inscryb writes this file again whenever it sends posts, and
+takes it away when they are no longer in the main feed. To change it yourself, delete that word: Inscryb then leaves the file
+alone. The posts come from the files in micro/, as finished HTML: nothing in one is ever read as a template. */ -}}
+{{- $items := slice -}}
+{{- $limit := 20 -}}
+{{- $start := "" -}}
+{{- if ge hugo.Version "0.57.0" -}}{{- /* an older one may write this line itself, and doesn't know the limit */ -}}
+  {{- $limit = int .Site.Config.Services.RSS.Limit -}}
+  {{- $start = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" -}}
+{{- end -}}
+{{- /* Articles have a place of their own, so micro posts never push one out: as many as the site's settings say, and more of
+the last 14 days, at most 200. */ -}}
+{{- $pages := slice -}}
+{{- $since := 0 -}}
+{{- range $i, $page := .Site.RegularPages.ByDate.Reverse -}}
+  {{- if eq $i 0 }}{{ $since = sub $page.Date.Unix 1209600 }}{{ end -}}
+  {{- if or (lt $limit 1) (lt $i $limit) (and (lt $i 200) (ge $page.Date.Unix $since)) }}{{ $pages = $pages | append $page }}{{ end -}}
+{{- end -}}
+{{- range $pages -}}
+  {{- $rss := .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" -}}
+  {{- $link := htmlEscape .Permalink -}}
+  {{- $item := printf "<item><title>%s</title><link>%s</link><pubDate>%s</pubDate><guid>%s</guid><description>%s</description></item>" (htmlEscape .Title) $link $rss $link (htmlEscape .Summary) -}}
+  {{- $items = $items | append (dict "at" .Date.Unix "rss" $rss "item" $item) -}}
+{{- end -}}
+{{- if fileExists "micro/site.json" -}}
+  {{- $site := .Site -}}
+  {{- /* The newest 50, and more of the last 14 days, at most 200: as in micro-posts.html. */ -}}
+  {{- $fed := 0 -}}
+  {{- $since = 0 -}}
+  {{- $full := false -}}
+  {{- range (readFile "micro/site.json" | transform.Unmarshal).months -}}
+    {{- $month := .month -}}
+    {{- if not $full -}}
+      {{- with $site.GetPage .page -}}
+        {{- $page := .Permalink -}}
+        {{- range (readFile (printf "micro/%s.json" $month) | transform.Unmarshal).posts -}}
+          {{- $at := (time .date).Unix -}}
+          {{- if eq $fed 0 }}{{ $since = sub $at 1209600 }}{{ end -}}
+          {{- if or (ge $fed 200) (and (ge $fed 50) (lt $at $since)) }}{{ $full = true }}{{ end -}}
+          {{- if not $full -}}
+            {{- $fed = add $fed 1 -}}
+            {{- $pictures := "" -}}
+            {{- range (index . "pictures") -}}
+              {{- if fileExists .file -}}
+                {{- $src := (resources.FromString .file (readFile .file)).Permalink -}}
+                {{- $size := "" -}}
+                {{- if .width }}{{ $size = printf " width=\"%d\" height=\"%d\"" (int .width) (int .height) }}{{ end -}}
+                {{- $pictures = printf "%s<p><img src=\"%s\" alt=\"%s\"%s loading=\"lazy\" style=\"max-width:100%%;height:auto\"></p>" $pictures (htmlEscape $src) (htmlEscape .alt) $size -}}
+              {{- end -}}
+            {{- end -}}
+            {{- $item := printf "<item><link>%s</link><guid isPermaLink=\"false\">inscryb-micro-%s</guid><pubDate>%s</pubDate><description>%s</description></item>" (htmlEscape (printf "%s#%s" $page .id)) .id .rss (htmlEscape (printf "%s%s" .html $pictures)) -}}
+            {{- $items = $items | append (dict "at" $at "rss" .rss "item" $item) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $items = sort $items "at" "desc" -}}
+{{- $title := htmlEscape .Site.Title -}}
+{{- $head := printf "<title>%s</title><link>%s</link><description>Recent content on %s</description><generator>Hugo</generator><language>%s</language>" $title (htmlEscape .Permalink) $title .Site.Language.Lang -}}
+{{- with .Site.Copyright }}{{ $head = printf "%s<copyright>%s</copyright>" $head (htmlEscape .) }}{{ end -}}
+{{- range first 1 $items }}{{ $head = printf "%s<lastBuildDate>%s</lastBuildDate>" $head .rss }}{{ end -}}
+{{- with .OutputFormats.Get "RSS" }}{{ $head = printf "%s<atom:link href=\"%s\" rel=\"self\" type=\"application/rss+xml\"/>" $head (htmlEscape .Permalink) }}{{ end -}}
+{{- printf "%s<rss version=\"2.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\"><channel>%s" $start $head | safeHTML -}}
+{{- range $items }}{{ printf "\n%s" .item | safeHTML }}{{ end -}}
+{{- "\n</channel></rss>\n" | safeHTML -}}

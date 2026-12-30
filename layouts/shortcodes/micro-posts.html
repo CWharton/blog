@@ -19,10 +19,14 @@ as a template or a shortcode. */ -}}
   {{- end -}}
   {{- $items := "" -}}
   {{- $shown := 0 -}}
+  {{- /* The feed has the newest 50, and more of the last 14 days, at most 200, so that someone who posts a lot doesn't
+  push posts out before they are read (microFeedPosts in Inscryb's builder, and main-feed.xml). */ -}}
   {{- $fed := 0 -}}
+  {{- $since := 0 -}}
+  {{- $full := false -}}
   {{- range $months -}}
     {{- $m := . -}}
-    {{- if or (eq $month .month) (and (eq $month "") (or (lt $shown $count) (and $list (lt $fed 50)))) -}}
+    {{- if or (eq $month .month) (and (eq $month "") (or (lt $shown $count) (and $list (not $full)))) -}}
       {{- range (readFile (printf "micro/%s.json" .month) | transform.Unmarshal).posts -}}
         {{- $link := printf "%s#%s" $m.link .id -}}
         {{- $pictures := "" -}}
@@ -38,7 +42,10 @@ as a template or a shortcode. */ -}}
           {{- $shown = add $shown 1 -}}
           <article class="inscryb-micro-post"{{ if $list }} id="{{ .id }}"{{ end }}><p><a href="{{ $link }}"><time datetime="{{ .date }}">{{ .day }} {{ $m.name }}</time></a></p>{{ .html | safeHTML }}{{ $pictures | safeHTML }}</article>
         {{- end -}}
-        {{- if lt $fed 50 -}}
+        {{- $at := (time .date).Unix -}}
+        {{- if eq $fed 0 }}{{ $since = sub $at 1209600 }}{{ end -}}
+        {{- if or (ge $fed 200) (and (ge $fed 50) (lt $at $since)) }}{{ $full = true }}{{ end -}}
+        {{- if not $full -}}
           {{- $fed = add $fed 1 -}}
           {{- $items = printf "%s\n<item><link>%s</link><guid isPermaLink=\"false\">inscryb-micro-%s</guid><pubDate>%s</pubDate><description>%s</description></item>" $items (htmlEscape $link) .id .rss (htmlEscape (printf "%s%s" .html $pictures)) -}}
         {{- end -}}
