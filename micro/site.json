@@ -1,5 +1,13 @@
 {
  "home": "content/micro/index.md",
  "address": "/micro/",
- "months": []
+ "months": [
+  {
+   "month": "2026/12",
+   "year": 2026,
+   "number": 12,
+   "file": "content/micro-2026-12/index.md",
+   "page": "/micro-2026-12"
+  }
+ ]
 }
