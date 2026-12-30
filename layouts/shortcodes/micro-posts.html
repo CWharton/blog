@@ -1,0 +1,63 @@
+{{- /* Where micro posts go (Inscryb). On a site Inscryb publishes this stays empty: the posts are added after the site is
+built. On a site its owner builds they come from the files in micro/, as finished HTML: nothing in a post is ever read
+as a template or a shortcode. */ -}}
+{{- $show := .Get "show" | default "list" -}}
+{{- $month := .Get "month" | default "" -}}
+{{- $count := int (.Get "count" | default 50) -}}
+{{- $names := slice -}}
+{{- range seq 12 }}{{ $names = $names | append (time.Format "January" (printf "2026-%02d-01" .)) }}{{ end -}}
+<div data-inscryb-micro="{{ $show }}" data-count="{{ $count }}" data-page="{{ .Page.Permalink }}" data-months="{{ delimit $names "|" }}">
+{{- if fileExists "micro/site.json" -}}
+  {{- $site := .Site -}}
+  {{- $list := ne $show "latest" -}}
+  {{- $months := slice -}}
+  {{- range (readFile "micro/site.json" | transform.Unmarshal).months -}}
+    {{- $one := . -}}
+    {{- with $site.GetPage .page -}}
+      {{- $months = $months | append (dict "month" $one.month "name" (printf "%s %v" (index $names (sub (int $one.number) 1)) $one.year) "link" .Permalink) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $items := "" -}}
+  {{- $shown := 0 -}}
+  {{- $fed := 0 -}}
+  {{- range $months -}}
+    {{- $m := . -}}
+    {{- if or (eq $month .month) (and (eq $month "") (or (lt $shown $count) (and $list (lt $fed 50)))) -}}
+      {{- range (readFile (printf "micro/%s.json" .month) | transform.Unmarshal).posts -}}
+        {{- $link := printf "%s#%s" $m.link .id -}}
+        {{- $pictures := "" -}}
+        {{- range (index . "pictures") -}}
+          {{- if fileExists .file -}}
+            {{- $src := (resources.FromString .file (readFile .file)).Permalink -}}
+            {{- $size := "" -}}
+            {{- if .width }}{{ $size = printf " width=\"%d\" height=\"%d\"" (int .width) (int .height) }}{{ end -}}
+            {{- $pictures = printf "%s<p><img src=\"%s\" alt=\"%s\"%s loading=\"lazy\" style=\"max-width:100%%;height:auto\"></p>" $pictures (htmlEscape $src) (htmlEscape .alt) $size -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if or $month (lt $shown $count) -}}
+          {{- $shown = add $shown 1 -}}
+          <article class="inscryb-micro-post"{{ if $list }} id="{{ .id }}"{{ end }}><p><a href="{{ $link }}"><time datetime="{{ .date }}">{{ .day }} {{ $m.name }}</time></a></p>{{ .html | safeHTML }}{{ $pictures | safeHTML }}</article>
+        {{- end -}}
+        {{- if lt $fed 50 -}}
+          {{- $fed = add $fed 1 -}}
+          {{- $items = printf "%s\n<item><link>%s</link><guid isPermaLink=\"false\">inscryb-micro-%s</guid><pubDate>%s</pubDate><description>%s</description></item>" $items (htmlEscape $link) .id .rss (htmlEscape (printf "%s%s" .html $pictures)) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $list -}}
+    {{- with $months -}}
+      <nav class="inscryb-micro-months"><ul>
+      {{- range . }}<li><a href="{{ .link }}"{{ if eq .month $month }} aria-current="page"{{ end }}>{{ .name }}</a></li>{{ end -}}
+      </ul></nav>
+    {{- end -}}
+    {{- if eq $month "" -}}
+      {{- $title := htmlEscape .Page.Title -}}
+      {{- $self := absURL "micro.xml" -}}
+      {{- $feed := printf "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<rss version=\"2.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\"><channel><title>%s</title><link>%s</link><description>%s</description><atom:link href=\"%s\" rel=\"self\" type=\"application/rss+xml\"/>%s\n</channel></rss>\n" $title (htmlEscape .Page.Permalink) $title (htmlEscape $self) $items -}}
+      {{- (resources.FromString "micro.xml" $feed).Publish -}}
+      <link rel="alternate" type="application/rss+xml" title="{{ .Page.Title }}" href="{{ $self }}">
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+</div>
