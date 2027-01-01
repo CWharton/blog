@@ -8,13 +8,18 @@ alone. The posts come from the files in micro/, as finished HTML: nothing in one
   {{- $limit = int .Site.Config.Services.RSS.Limit -}}
   {{- $start = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" -}}
 {{- end -}}
-{{- /* Articles have a place of their own, so micro posts never push one out: as many as the site's settings say, and more of
-the last 14 days, at most 200. */ -}}
+{{- /* How many posts the feed has, as the site's settings say. Articles have a place of their own, so micro posts never push
+one out: the newest $limit, and with $days those of so many days before the newest, at most 100 with them. */ -}}
+{{- $posts := 50 -}}
+{{- $days := 0 -}}
+{{- if fileExists "micro/site.json" -}}
+  {{- with (readFile "micro/site.json" | transform.Unmarshal).feed }}{{ $posts = int .posts }}{{ $days = int .days }}{{ end -}}
+{{- end -}}
 {{- $pages := slice -}}
 {{- $since := 0 -}}
 {{- range $i, $page := .Site.RegularPages.ByDate.Reverse -}}
-  {{- if eq $i 0 }}{{ $since = sub $page.Date.Unix 1209600 }}{{ end -}}
-  {{- if or (lt $limit 1) (lt $i $limit) (and (lt $i 200) (ge $page.Date.Unix $since)) }}{{ $pages = $pages | append $page }}{{ end -}}
+  {{- if eq $i 0 }}{{ $since = sub $page.Date.Unix (mul $days 86400) }}{{ end -}}
+  {{- if or (lt $limit 1) (lt $i $limit) (and (gt $days 0) (lt $i 100) (ge $page.Date.Unix $since)) }}{{ $pages = $pages | append $page }}{{ end -}}
 {{- end -}}
 {{- range $pages -}}
   {{- $rss := .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" -}}
@@ -24,20 +29,14 @@ the last 14 days, at most 200. */ -}}
 {{- end -}}
 {{- if fileExists "micro/site.json" -}}
   {{- $site := .Site -}}
-  {{- /* The newest 50, and more of the last 14 days, at most 200: as in micro-posts.html. */ -}}
   {{- $fed := 0 -}}
-  {{- $since = 0 -}}
-  {{- $full := false -}}
   {{- range (readFile "micro/site.json" | transform.Unmarshal).months -}}
     {{- $month := .month -}}
-    {{- if not $full -}}
+    {{- if lt $fed $posts -}}
       {{- with $site.GetPage .page -}}
         {{- $page := .Permalink -}}
         {{- range (readFile (printf "micro/%s.json" $month) | transform.Unmarshal).posts -}}
-          {{- $at := (time .date).Unix -}}
-          {{- if eq $fed 0 }}{{ $since = sub $at 1209600 }}{{ end -}}
-          {{- if or (ge $fed 200) (and (ge $fed 50) (lt $at $since)) }}{{ $full = true }}{{ end -}}
-          {{- if not $full -}}
+          {{- if lt $fed $posts -}}
             {{- $fed = add $fed 1 -}}
             {{- $pictures := "" -}}
             {{- range (index . "pictures") -}}
@@ -49,7 +48,7 @@ the last 14 days, at most 200. */ -}}
               {{- end -}}
             {{- end -}}
             {{- $item := printf "<item><link>%s</link><guid isPermaLink=\"false\">inscryb-micro-%s</guid><pubDate>%s</pubDate><description>%s</description></item>" (htmlEscape (printf "%s#%s" $page .id)) .id .rss (htmlEscape (printf "%s%s" .html $pictures)) -}}
-            {{- $items = $items | append (dict "at" $at "rss" .rss "item" $item) -}}
+            {{- $items = $items | append (dict "at" (time .date).Unix "rss" .rss "item" $item) -}}
           {{- end -}}
         {{- end -}}
       {{- end -}}

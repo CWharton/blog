@@ -19,14 +19,13 @@ as a template or a shortcode. */ -}}
   {{- end -}}
   {{- $items := "" -}}
   {{- $shown := 0 -}}
-  {{- /* The feed has the newest 50, and more of the last 14 days, at most 200, so that someone who posts a lot doesn't
-  push posts out before they are read (microFeedPosts in Inscryb's builder, and main-feed.xml). */ -}}
+  {{- /* How many of the newest posts the feed has, as the site's settings say. */ -}}
+  {{- $feed := 50 -}}
+  {{- with (readFile "micro/site.json" | transform.Unmarshal).feed }}{{ $feed = int .posts }}{{ end -}}
   {{- $fed := 0 -}}
-  {{- $since := 0 -}}
-  {{- $full := false -}}
   {{- range $months -}}
     {{- $m := . -}}
-    {{- if or (eq $month .month) (and (eq $month "") (or (lt $shown $count) (and $list (not $full)))) -}}
+    {{- if or (eq $month .month) (and (eq $month "") (or (lt $shown $count) (and $list (lt $fed $feed)))) -}}
       {{- range (readFile (printf "micro/%s.json" .month) | transform.Unmarshal).posts -}}
         {{- $link := printf "%s#%s" $m.link .id -}}
         {{- $pictures := "" -}}
@@ -42,10 +41,7 @@ as a template or a shortcode. */ -}}
           {{- $shown = add $shown 1 -}}
           <article class="inscryb-micro-post"{{ if $list }} id="{{ .id }}"{{ end }}><p><a href="{{ $link }}"><time datetime="{{ .date }}">{{ .day }} {{ $m.name }}</time></a></p>{{ .html | safeHTML }}{{ $pictures | safeHTML }}</article>
         {{- end -}}
-        {{- $at := (time .date).Unix -}}
-        {{- if eq $fed 0 }}{{ $since = sub $at 1209600 }}{{ end -}}
-        {{- if or (ge $fed 200) (and (ge $fed 50) (lt $at $since)) }}{{ $full = true }}{{ end -}}
-        {{- if not $full -}}
+        {{- if lt $fed $feed -}}
           {{- $fed = add $fed 1 -}}
           {{- $items = printf "%s\n<item><link>%s</link><guid isPermaLink=\"false\">inscryb-micro-%s</guid><pubDate>%s</pubDate><description>%s</description></item>" $items (htmlEscape $link) .id .rss (htmlEscape (printf "%s%s" .html $pictures)) -}}
         {{- end -}}
@@ -61,8 +57,8 @@ as a template or a shortcode. */ -}}
     {{- if eq $month "" -}}
       {{- $title := htmlEscape .Page.Title -}}
       {{- $self := absURL "micro.xml" -}}
-      {{- $feed := printf "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<rss version=\"2.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\"><channel><title>%s</title><link>%s</link><description>%s</description><atom:link href=\"%s\" rel=\"self\" type=\"application/rss+xml\"/>%s\n</channel></rss>\n" $title (htmlEscape .Page.Permalink) $title (htmlEscape $self) $items -}}
-      {{- (resources.FromString "micro.xml" $feed).Publish -}}
+      {{- $rss := printf "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<rss version=\"2.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\"><channel><title>%s</title><link>%s</link><description>%s</description><atom:link href=\"%s\" rel=\"self\" type=\"application/rss+xml\"/>%s\n</channel></rss>\n" $title (htmlEscape .Page.Permalink) $title (htmlEscape $self) $items -}}
+      {{- (resources.FromString "micro.xml" $rss).Publish -}}
       <link rel="alternate" type="application/rss+xml" title="{{ .Page.Title }}" href="{{ $self }}">
     {{- end -}}
   {{- end -}}
